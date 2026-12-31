@@ -63,14 +63,14 @@ export default function CameraRig() {
       targetPos.current.set(cx * 0.25 + sway * 0.5, isPortrait ? 1.65 : 1.75, isPortrait ? 6.5 : 5.5);
       lookTarget.current.set(cx * 0.15, isPortrait ? 4.95 : 4.55, -10.5);
     }
-    // 7. Cake cut close-up angle (clamped inside room2027 walls)
+    // 7. Cake cut close three-quarter view showing BOTH faces clearly above the cake!
     else if (st.scene === 'room2027' && st.cakeStage > 0 && st.cakeStage < 4) {
       targetPos.current.set(
-        THREE.MathUtils.clamp(cx * 0.4 + 0.55, -3.4, 3.4),
-        2.15,
-        THREE.MathUtils.clamp(cz + (isPortrait ? 4.2 : 3.4), -3.2, 4.4)
+        isPortrait ? 0.95 : 1.05,
+        isPortrait ? 1.98 : 1.88,
+        isPortrait ? 2.15 : 1.65
       );
-      lookTarget.current.set(0, 1.25, -0.35);
+      lookTarget.current.set(0, 1.32, -1.05);
     }
     // 8. Standard third-person follow camera (clamped strictly inside indoor rooms!)
     else {

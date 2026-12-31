@@ -20,14 +20,19 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-function Face({ smile = true, blush = '#f09aa0', eyesClosedRef }) {
+function Face({ smile = true, blush = '#f09aa0', eyesClosedRef, mouthOpenRef }) {
   const openEyesRef = useRef();
   const closedEyesRef = useRef();
+  const smileRef = useRef();
+  const openMouthRef = useRef();
 
   useFrame(() => {
     const closed = Boolean(eyesClosedRef?.current);
     if (openEyesRef.current) openEyesRef.current.visible = !closed;
     if (closedEyesRef.current) closedEyesRef.current.visible = closed;
+    const mouthOpen = Boolean(mouthOpenRef?.current);
+    if (smileRef.current) smileRef.current.visible = !mouthOpen && smile;
+    if (openMouthRef.current) openMouthRef.current.visible = mouthOpen;
   });
 
   return (
@@ -79,12 +84,15 @@ function Face({ smile = true, blush = '#f09aa0', eyesClosedRef }) {
         <meshStandardMaterial color="#e8b89b" roughness={0.7} />
       </mesh>
       {/* Smile */}
-      {smile && (
-        <mesh position={[0, -0.068, 0.012]} rotation={[0, 0, Math.PI]}>
-          <torusGeometry args={[0.052, 0.01, 8, 16, Math.PI * 0.85]} />
-          <meshStandardMaterial color="#6e3232" roughness={0.6} />
-        </mesh>
-      )}
+      <mesh ref={smileRef} position={[0, -0.068, 0.012]} rotation={[0, 0, Math.PI]}>
+        <torusGeometry args={[0.052, 0.01, 8, 16, Math.PI * 0.85]} />
+        <meshStandardMaterial color="#6e3232" roughness={0.6} />
+      </mesh>
+      {/* Open mouth for taking a bite of cake */}
+      <mesh ref={openMouthRef} position={[0, -0.072, 0.02]} visible={false}>
+        <sphereGeometry args={[0.036, 10, 10]} />
+        <meshStandardMaterial color="#7e2838" roughness={0.7} />
+      </mesh>
     </group>
   );
 }
@@ -277,6 +285,7 @@ function KhushiCharacter({
   kRLeg,
   kHead,
   eyesClosedRef,
+  mouthOpenRef,
   creamOnNose,
 }) {
   return (
@@ -360,7 +369,7 @@ function KhushiCharacter({
           <meshStandardMaterial color="#231718" roughness={0.8} />
         </mesh>
 
-        <Face blush="#f398aa" eyesClosedRef={eyesClosedRef} />
+        <Face blush="#f398aa" eyesClosedRef={eyesClosedRef} mouthOpenRef={mouthOpenRef} />
 
         {/* Cream on the nose! */}
         {creamOnNose && (
@@ -405,6 +414,7 @@ export default function Couple() {
   const shamRef = useRef();
   const khushiRef = useRef();
   const eyesClosedRef = useRef(false);
+  const mouthOpenRef = useRef(false);
 
   const sLArm = useRef(), sRArm = useRef(), sLElbow = useRef(), sRElbow = useRef();
   const sLLeg = useRef(), sRLeg = useRef(), sHead = useRef();
@@ -653,21 +663,35 @@ export default function Couple() {
       sy = Math.sin(t * 2.0) * 0.015;
       ky = Math.sin(t * 2.0 + 0.4) * 0.015;
     } else if (action === 'blow') {
-      sHeadX = 0.25;
-      kHeadX = 0.25;
-    } else if (action === 'feed') {
-      sRotY = 0.65;
-      kRotY = -0.65;
-      sRArmX = -1.15;
+      sRotY = 0;
+      kRotY = 0;
+      sHeadX = 0.22;
+      kHeadX = 0.22;
+      // Joined hands forward holding knife over the cake
+      sRArmX = -0.92;
       sRArmZ = 0.25;
-      ky = Math.abs(Math.sin(t * 7)) * 0.05;
+      kLArmX = -0.92;
+      kLArmZ = -0.25;
+    } else if (action === 'feed') {
+      // Turn slightly toward each other; Sham brings cake bite to Khushi's mouth; she opens & smiles!
+      sx = -0.3;
+      kx = 0.3;
+      sRotY = 0.58;
+      kRotY = -0.58;
+      sRArmX = -1.25;
+      sRArmZ = 0.22;
+      sRElbowX = -0.4;
+      kHeadZ = 0.08;
+      mouthOpenRef.current = Math.sin(t * 4.5) > -0.1;
+      ky = Math.abs(Math.sin(t * 6)) * 0.04;
     } else if (action === 'cream') {
       kHeadZ = Math.sin(t * 14) * 0.12;
       sHeadZ = -0.08;
       sy = Math.abs(Math.sin(t * 8)) * 0.05;
       kRArmX = -0.95;
       kRArmZ = 0.3;
-      yawRef.current = THREE.MathUtils.lerp(yawRef.current, 0.15, Math.min(1, dt * 6));
+      mouthOpenRef.current = false;
+      yawRef.current = THREE.MathUtils.lerp(yawRef.current, 0.0, Math.min(1, dt * 6));
     } else {
       sy = Math.sin(t * 2.1) * 0.02;
       ky = Math.sin(t * 2.1 + 0.8) * 0.02;
@@ -680,6 +704,9 @@ export default function Couple() {
     }
 
     eyesClosedRef.current = eyesClosed;
+    if (action !== 'feed') {
+      mouthOpenRef.current = false;
+    }
 
     const L = Math.min(1, dt * (action === 'hug' ? 10 : 8));
     shamRef.current.position.x = THREE.MathUtils.lerp(shamRef.current.position.x, sx, L);
@@ -768,6 +795,7 @@ export default function Couple() {
         kRLeg={kRLeg}
         kHead={kHead}
         eyesClosedRef={eyesClosedRef}
+        mouthOpenRef={mouthOpenRef}
         creamOnNose={creamOnNose}
       />
     </group>

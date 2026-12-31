@@ -45,16 +45,27 @@ export default function LoadingScreen() {
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
-  // Attempt guitar.mp3 autoplay on mount (blocked by browsers until first touch)
+  // Attempt guitar.mp3 autoplay immediately on mount; if blocked, start on VERY first touch anywhere
   useEffect(() => {
     startGuitar();
-  }, []);
+    const unlock = () => {
+      if (!leaving) startGuitar();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    window.addEventListener('touchstart', unlock, { once: true, capture: true });
+    window.addEventListener('click', unlock, { once: true, capture: true });
+    window.addEventListener('keydown', unlock, { once: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('touchstart', unlock, { capture: true });
+      window.removeEventListener('click', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+    };
+  }, [leaving]);
 
-  // First touch/click anywhere on the landing page starts guitar.mp3 WITHOUT starting the journey
+  // Keep a direct handler on the landing screen as well
   const handleLandingTouch = () => {
-    if (!leaving) {
-      startGuitar();
-    }
+    if (!leaving) startGuitar();
   };
 
   // Preload initial photos (photo1-photo6) + tiny 5-8KB thumbnails for the Photo Heart.

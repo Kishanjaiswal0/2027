@@ -86,19 +86,38 @@ function BalloonCluster({ position, colors }) {
   );
 }
 
-function ThreeTierCake({ candlesLit, cakeCut, onInteract }) {
+function ThreeTierCake({ candlesLit, cakeCut, cakeStage, onInteract }) {
   const labelTex = useMemo(() => createCakeLabelTexture(CONFIG.copy.cakeLabel), []);
   const flameRefs = useRef([]);
+  const knifeRef = useRef();
+  const sliceRef = useRef();
 
   useEffect(() => () => labelTex.dispose(), [labelTex]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
+    const dt = Math.min(delta, 0.05);
     flameRefs.current.forEach((f, i) => {
       if (!f) return;
       const flicker = 0.85 + Math.sin(t * 16 + i * 2.1) * 0.2;
       f.scale.set(1, flicker, 1);
     });
+    // Animate the knife slicing down during stage 1/2
+    if (knifeRef.current) {
+      const targetY = cakeStage === 1 ? 1.52 : cakeStage === 2 ? 1.16 : 1.72;
+      const targetRot = cakeStage === 2 ? 0.35 : 0.1;
+      knifeRef.current.position.y = THREE.MathUtils.lerp(knifeRef.current.position.y, targetY, dt * 4.5);
+      knifeRef.current.rotation.x = THREE.MathUtils.lerp(knifeRef.current.rotation.x, targetRot, dt * 4.5);
+    }
+    // Animate the cut slice visibly separating and lifting onto the plate
+    if (sliceRef.current) {
+      const tx = cakeCut ? 0.72 : 0.08;
+      const ty = cakeCut ? 0.99 : 1.12;
+      const tz = cakeCut ? 0.38 : 0.24;
+      sliceRef.current.position.x = THREE.MathUtils.lerp(sliceRef.current.position.x, tx, dt * 3.8);
+      sliceRef.current.position.y = THREE.MathUtils.lerp(sliceRef.current.position.y, ty, dt * 3.8);
+      sliceRef.current.position.z = THREE.MathUtils.lerp(sliceRef.current.position.z, tz, dt * 3.8);
+    }
   });
 
   const candleOffsets = [
@@ -167,16 +186,38 @@ function ThreeTierCake({ candlesLit, cakeCut, onInteract }) {
         <meshStandardMaterial color="#c9445f" roughness={0.45} />
       </mesh>
 
-      {/* Cut cake slice sitting neatly beside the cake */}
+      {/* Plate beside the cake */}
+      <mesh position={[0.72, 0.91, 0.38]} receiveShadow>
+        <cylinderGeometry args={[0.24, 0.19, 0.03, 20]} />
+        <meshStandardMaterial color="#fff9ee" roughness={0.3} metalness={0.15} />
+      </mesh>
+
+      {/* Cake knife held in their joined hands slicing downward */}
+      {(cakeStage === 1 || cakeStage === 2) && (
+        <group ref={knifeRef} position={[0.04, 1.72, 0.12]} rotation={[0.1, 0, -0.18]}>
+          {/* Silver blade */}
+          <mesh position={[0, -0.22, 0]} castShadow>
+            <boxGeometry args={[0.02, 0.42, 0.075]} />
+            <meshStandardMaterial color="#e6edf5" metalness={0.92} roughness={0.16} />
+          </mesh>
+          {/* Gold-brown handle */}
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <cylinderGeometry args={[0.028, 0.028, 0.2, 8]} />
+            <meshStandardMaterial color="#5c3621" roughness={0.55} />
+          </mesh>
+        </group>
+      )}
+
+      {/* Slice visibly separating and lifting onto the plate */}
       {cakeCut && (
-        <group position={[0.62, 0.94, 0.32]} rotation={[0, -0.5, 0]}>
+        <group ref={sliceRef} position={[0.08, 1.12, 0.24]} rotation={[0, -0.45, 0]}>
           <mesh castShadow>
-            <boxGeometry args={[0.2, 0.18, 0.14]} />
+            <boxGeometry args={[0.22, 0.19, 0.15]} />
             <meshStandardMaterial color="#f8e3d0" roughness={0.7} />
           </mesh>
-          <mesh position={[0, 0.095, 0]}>
-            <boxGeometry args={[0.21, 0.03, 0.15]} />
-            <meshStandardMaterial color="#f9d8e0" roughness={0.6} />
+          <mesh position={[0, 0.1, 0]}>
+            <boxGeometry args={[0.23, 0.032, 0.16]} />
+            <meshStandardMaterial color="#f9d8e0" roughness={0.55} />
           </mesh>
         </group>
       )}
@@ -266,6 +307,7 @@ export default function Room2027() {
 
   const candlesLit = useAppStore((s) => s.candlesLit);
   const cakeCut = useAppStore((s) => s.cakeCut);
+  const cakeStage = useAppStore((s) => s.cakeStage);
 
   useEffect(() => {
     return () => {
@@ -282,6 +324,8 @@ export default function Room2027() {
     if (st.cakeStage >= 4) {
       st.resetCake();
     }
+    // Position Sham and Khushi side by side BEHIND the cake, facing the camera clearly!
+    st.setCoupleTransform([0, 0, -1.32], 0);
     const stage = st.advanceCake();
     const step = CONFIG.copy.cakeSteps[stage - 1];
     if (step) {
@@ -439,7 +483,7 @@ export default function Room2027() {
       <SealedLetterPedestal />
 
       {/* Three-tier cake with "Sham ♥ Khushi" */}
-      <ThreeTierCake candlesLit={candlesLit} cakeCut={cakeCut} onInteract={handleCakeInteract} />
+      <ThreeTierCake candlesLit={candlesLit} cakeCut={cakeCut} cakeStage={cakeStage} onInteract={handleCakeInteract} />
 
       <AmbientSparkles count={45} area={[7, 3.6, 6]} center={[0, 2.2, 0]} color="#ffd98a" />
     </group>
