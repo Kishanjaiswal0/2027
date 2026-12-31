@@ -760,6 +760,15 @@ export default function LoveIsland() {
 
     if (boatRef.current) {
       if (st.islandPhase === 'boat') {
+        if (!st.started) {
+          // Hold boat gently bobbing at the starting point until Start is tapped
+          const bobY = -0.22 + Math.sin(t * 2.0) * 0.08;
+          boatRef.current.position.set(0, bobY, 19.5);
+          boatRef.current.rotation.z = Math.sin(t * 1.5) * 0.035;
+          boatRef.current.rotation.x = Math.cos(t * 1.2) * 0.022;
+          st.setCoupleTransform([0, bobY + 0.56, 19.62], Math.PI);
+          return;
+        }
         arrivalTimerRef.current += dt;
         const p = Math.min(1, arrivalTimerRef.current / 7.5);
         const ease = 1 - Math.pow(1 - p, 2.2);

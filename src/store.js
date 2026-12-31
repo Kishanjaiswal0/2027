@@ -174,9 +174,10 @@ export const useAppStore = create((set, get) => ({
     }, 550);
   },
 
-  // Start everything completely over from the boat arrival, including resetting music.mp3 to 0:00!
+  // Start everything completely over and return to the landing page
   startAgain: async () => {
     set({
+      started: false,
       transitionPhase: 'fadeOut',
       storyPlaying: false,
       storyStep: 0,
@@ -196,9 +197,8 @@ export const useAppStore = create((set, get) => ({
     const ok = await resetMusic();
     setTimeout(() => {
       get().setScene('island', { islandPhase: 'boat' });
-      set({ musicPlaying: ok, transitionPhase: 'fadeIn' });
-      setTimeout(() => set({ transitionPhase: 'idle' }), 600);
-    }, 500);
+      set({ musicPlaying: ok, transitionPhase: 'idle' });
+    }, 300);
   },
 
   // Smooth fade-out while camera rises -> switch to rooftop fireworks show (works inside ANY room!)
