@@ -174,31 +174,9 @@ export const useAppStore = create((set, get) => ({
     }, 550);
   },
 
-  // Start everything completely over and return to the landing page
-  startAgain: async () => {
-    set({
-      started: false,
-      transitionPhase: 'fadeOut',
-      storyPlaying: false,
-      storyStep: 0,
-      activePhoto: null,
-      letterOpen: false,
-      speech: null,
-      finalBanner: false,
-      returnTo: null,
-      showBackFromFireworks: false,
-      cakeStage: 0,
-      candlesLit: true,
-      cakeCut: false,
-      creamOnNose: false,
-      wishToast: null,
-      nearbyAction: null,
-    });
-    const ok = await resetMusic();
-    setTimeout(() => {
-      get().setScene('island', { islandPhase: 'boat' });
-      set({ musicPlaying: ok, transitionPhase: 'idle' });
-    }, 300);
+  // Start everything completely over with a clean page reload
+  startAgain: () => {
+    window.location.reload();
   },
 
   // Smooth fade-out while camera rises -> switch to rooftop fireworks show (works inside ANY room!)
