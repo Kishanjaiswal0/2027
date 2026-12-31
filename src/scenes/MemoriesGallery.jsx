@@ -38,10 +38,10 @@ function GalleryFrameMesh({ photo, maxW = 1.65, maxH = 1.85 }) {
         <boxGeometry args={[w + 0.07, h + 0.07, 0.03]} />
         <meshStandardMaterial color="#faf3e6" roughness={0.9} />
       </mesh>
-      {/* Photo in original proportions */}
+      {/* Photo in original proportions (unlit so always bright & visible on phones) */}
       <mesh position={[0, 0, 0.052]}>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={tex} roughness={0.5} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
       {/* Dedicated brass picture light bar above frame */}
       <group position={[0, h / 2 + 0.22, 0.14]}>

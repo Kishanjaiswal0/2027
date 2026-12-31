@@ -43,7 +43,7 @@ function FramedPhoto({ photo, position, rotation = [0, 0, 0], maxH = 1.65 }) {
       </mesh>
       <mesh position={[0, 0, 0.052]}>
         <planeGeometry args={[w, realH]} />
-        <meshStandardMaterial map={tex} roughness={0.5} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
     </group>
   );

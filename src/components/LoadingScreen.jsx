@@ -68,9 +68,17 @@ export default function LoadingScreen() {
     if (!leaving) startGuitar();
   };
 
-  // Preload initial photos (photo1-photo6) + tiny 5-8KB thumbnails for the Photo Heart.
-  // Full-resolution photo7-photo16 still load lazily when entering "Our Memories".
+  // Preload initial photos + thumbnails, with a HARD 3-second fallback so Start never freezes!
   useEffect(() => {
+    let done = false;
+    const forceReady = setTimeout(() => {
+      if (!done) {
+        done = true;
+        setProgress(100);
+        setReady(true);
+      }
+    }, 3000);
+
     const initialAssets = [
       ...CONFIG.photos.slice(0, 6).map((p) => p.src),
       ...Array.from({ length: 16 }, (_, i) => `/thumbs/photo${i + 1}.jpg`),
@@ -78,10 +86,13 @@ export default function LoadingScreen() {
     let loaded = 0;
     const total = initialAssets.length;
     const finish = () => {
+      if (done) return;
       loaded += 1;
       setProgress(Math.round((loaded / total) * 100));
       if (loaded >= total) {
-        setTimeout(() => setReady(true), 200);
+        done = true;
+        clearTimeout(forceReady);
+        setTimeout(() => setReady(true), 150);
       }
     };
 
@@ -91,19 +102,43 @@ export default function LoadingScreen() {
       img.onerror = finish;
       img.src = src;
     });
+
+    return () => clearTimeout(forceReady);
   }, []);
 
   if (started) return null;
 
-  const handleBegin = async () => {
+  const handleBegin = () => {
     if (leaving) return;
     setLeaving(true);
-    const ok = await startMusic();
-    setMusicPlaying(ok);
+
+    // Fire music start WITHOUT blocking Start
+    startMusic()
+      .then((ok) => setMusicPlaying(ok))
+      .catch(() => {});
+
+    // Request iOS DeviceOrientation permission on user gesture WITHOUT waiting on it
+    try {
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        DeviceOrientationEvent.requestPermission()
+          .then((res) => {
+            if (res === 'granted') {
+              window.dispatchEvent(new CustomEvent('orientation-granted'));
+            }
+          })
+          .catch(() => {});
+      }
+    } catch {
+      // keep normal camera
+    }
+
     setCaption(CONFIG.copy.islandCaption);
     setTimeout(() => {
       setStarted(true);
-    }, 520);
+    }, 450);
   };
 
   return (

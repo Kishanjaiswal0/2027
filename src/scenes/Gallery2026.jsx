@@ -47,10 +47,10 @@ function FramedPhoto({ photo, position, rotation = [0, 0, 0], maxH = 1.65 }) {
         <boxGeometry args={[w + 0.08, realH + 0.08, 0.03]} />
         <meshStandardMaterial color="#f6efe2" roughness={0.9} />
       </mesh>
-      {/* Photo */}
+      {/* Photo (unlit so it is always bright & visible on every phone GPU) */}
       <mesh position={[0, 0, 0.052]}>
         <planeGeometry args={[w, realH]} />
-        <meshStandardMaterial map={tex} roughness={0.55} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
       {/* Small picture lamp glow bar */}
       <mesh position={[0, realH / 2 + 0.22, 0.12]}>
