@@ -4,6 +4,7 @@ import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { CONFIG } from '../config';
 import { useAppStore } from '../store';
+import { setDoorProximity } from '../utils/audio';
 import {
   createCalendarTexture,
   createCarpetTexture,
@@ -191,6 +192,7 @@ export default function Gallery2026() {
       woodTex.dispose();
       carpetTex.dispose();
       doorSignTex.dispose();
+      setDoorProximity(false);
     };
   }, [woodTex, carpetTex, doorSignTex]);
 
@@ -250,6 +252,7 @@ export default function Gallery2026() {
       }
     }
     st.setNearbyAction(best);
+    setDoorProximity(best?.id === 'door');
   });
 
   return (

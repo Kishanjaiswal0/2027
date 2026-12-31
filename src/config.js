@@ -15,7 +15,9 @@ export const CONFIG = {
 
   // Media paths inside /public
   media: {
+    guitar: '/guitar.mp3',
     music: '/music.mp3',
+    door: '/door.mp3',
     musicVolume: 0.5,
     songCue: 41, // Jump to 41s with a short crossfade when "I love you bachcha" appears
   },

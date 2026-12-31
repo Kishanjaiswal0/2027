@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CONFIG } from '../config';
 import { useAppStore } from '../store';
-import { startMusic } from '../utils/audio';
+import { startGuitar, startMusic } from '../utils/audio';
 
 const STARS = Array.from({ length: 28 }, (_, i) => ({
   id: i,
@@ -45,6 +45,18 @@ export default function LoadingScreen() {
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
+  // Attempt guitar.mp3 autoplay on mount (blocked by browsers until first touch)
+  useEffect(() => {
+    startGuitar();
+  }, []);
+
+  // First touch/click anywhere on the landing page starts guitar.mp3 WITHOUT starting the journey
+  const handleLandingTouch = () => {
+    if (!leaving) {
+      startGuitar();
+    }
+  };
+
   // Preload initial photos (photo1-photo6) + tiny 5-8KB thumbnails for the Photo Heart.
   // Full-resolution photo7-photo16 still load lazily when entering "Our Memories".
   useEffect(() => {
@@ -84,7 +96,10 @@ export default function LoadingScreen() {
   };
 
   return (
-    <div className={`loading-screen intro-sky ${leaving ? 'intro-fade-out' : ''}`}>
+    <div
+      className={`loading-screen intro-sky ${leaving ? 'intro-fade-out' : ''}`}
+      onPointerDown={handleLandingTouch}
+    >
       {/* Twinkling night stars */}
       <div className="intro-layer" aria-hidden="true">
         {STARS.map((s) => (
