@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.log
+backup-v1
+backup-v2
+backup-v3
+public/Gemini_Generated_Image (2).png
